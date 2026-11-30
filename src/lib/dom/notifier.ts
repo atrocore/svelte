@@ -17,6 +17,13 @@ const stickyToasts: ReturnType<typeof Toastify>[] = [];
 
 let clearRegularTimer: number | null = null;
 
+function cancelPendingClearRegular(): void {
+    if (clearRegularTimer) {
+        clearTimeout(clearRegularTimer);
+        clearRegularTimer = null;
+    }
+}
+
 export const Notifier = {
 
     notify(message: string, options: NotifyOptions | string | null = null, duration: number = 2000): void {
@@ -32,6 +39,8 @@ export const Notifier = {
         const isSticky = resolvedDuration <= 0;
 
         if (!isSticky) {
+            // a pending clearRegular() belongs to the messages shown before this one, so it must not hide this one
+            cancelPendingClearRegular();
             regularToasts.forEach(t => t.hideToast());
             regularToasts.length = 0;
         }
@@ -113,7 +122,7 @@ export const Notifier = {
     },
 
     clearRegular(): void {
-        if (clearRegularTimer) clearTimeout(clearRegularTimer);
+        cancelPendingClearRegular();
         clearRegularTimer = setTimeout(() => {
             clearRegularTimer = null;
             regularToasts.forEach(t => t.hideToast());
