@@ -572,8 +572,8 @@
 
                 if (attributesIds.length > 0) {
                     const where = [{attribute: 'id', type: 'in', value: attributesIds}];
-                    const queryString = window.$.param({where});
-                    ApiClient.get<any>(`Attribute?${queryString}`).then((attrs: any) => {
+                    const queryString = window.$.param({where, subtypeFields: getTypeSettingFields().join(',')});
+                    ApiClient.get<any>(`Attribute?${queryString}`, undefined, {'With-Meta-Groups': 'subtypeFields'}).then((attrs: any) => {
                         getRulesIds(rules.rules).forEach((id: string) => {
                             if (id.includes('attr_')) {
                                 const attrId = getFieldOrAttributeId(id);
@@ -673,7 +673,66 @@
         searchManager.fetchCollection();
     }
 
+    /**
+     * The settings of the attribute types that the filters of the attributes need.
+     */
+    const TYPE_SETTINGS = ['entityType', 'entityField', 'measure', 'prefixEnabled', 'isMultilang', 'outputType', 'options', 'optionColors'];
+
+    /**
+     * The settings of an attribute type (the entity of a link, the measure of a number, ...) are fields of its subtype,
+     * the record of an attribute does not carry them. A list returns them when they are requested as the fields of the
+     * subtypes, e.g. "AttributeTypeLink_entityType".
+     */
+    function getTypeSettingFields(): string[] {
+        const names: string[] = [];
+        Object.entries(Metadata.get(['scopes']) || {}).forEach(([scopeName, scopeDefs]: [string, any]) => {
+            if (scopeDefs?.supertypeId !== 'Attribute') {
+                return;
+            }
+
+            TYPE_SETTINGS.forEach((field) => {
+                const fieldDefs = Metadata.get(['entityDefs', scopeName, 'fields', field]);
+                if (fieldDefs?.type && !fieldDefs.supertypeField && !fieldDefs.notStorable) {
+                    names.push(`${scopeName}_${field}`);
+                }
+            });
+        });
+
+        return names;
+    }
+
+    /**
+     * The settings of the type that the record lacks are taken from the fields of the subtype in its meta.
+     */
+    function completeWithTypeSettings(attribute: any): any {
+        const settings = attribute._meta?.subtypeFields;
+        if (!settings) {
+            return attribute;
+        }
+
+        const prefix = 'AttributeType' + attribute.type.charAt(0).toUpperCase() + attribute.type.slice(1) + '_';
+        const result = {...attribute};
+        Object.keys(settings).forEach((key) => {
+            if (!key.startsWith(prefix)) {
+                return;
+            }
+
+            const name = key.slice(prefix.length);
+            const current = result[name];
+            const isEmpty = current === undefined || current === null || current === '' || (Array.isArray(current) && current.length === 0);
+            if (isEmpty) {
+                result[name] = settings[key];
+            }
+        });
+
+        return result;
+    }
+
     function pushAttributeFilter(attribute: any, callback: (pushed: boolean, filters?: any[]) => void): void {
+        buildAttributeFilter(completeWithTypeSettings(attribute), callback);
+    }
+
+    function buildAttributeFilter(attribute: any, callback: (pushed: boolean, filters?: any[]) => void): void {
         let promises: Promise<any>[] = []
         let filterChanged = false;
         const fieldType = camelCaseToHyphen(attribute.type);
@@ -799,7 +858,8 @@
             massRelateEnabled: false,
             allowSelectAllResult: false,
             boolFilterList: ['onlyForEntity'],
-            mandatorySelectAttributeList: ['name', 'type', 'measureId', 'prefixEnabled'],
+            mandatorySelectAttributeList: ['type'],
+            subtypeFields: getTypeSettingFields(),
             boolFilterData: {
                 onlyForEntity: scope
             }
