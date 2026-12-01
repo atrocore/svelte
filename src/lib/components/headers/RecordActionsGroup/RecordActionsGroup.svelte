@@ -115,9 +115,9 @@
                 bookmarkId = bookmarkAction.data.bookmark_id ?? null;
             }
 
-            dynamicActions = preparedList.filter(item => item.display === 'single' && !Metadata.get(['action', 'typesData', item.type || '', 'forEditModeOnly']));
-            dynamicActionsDropdown = preparedList.filter(item => item.display === 'dropdown' && !Metadata.get(['action', 'typesData', item.type || '', 'forEditModeOnly']));
-            dynamicEditActions = preparedList.filter(item => item.display === 'single' && Metadata.get(['action', 'typesData', item.type || '', 'forEditModeOnly']));
+            dynamicActions = preparedList.filter(item => item.display === 'single' && !Metadata.get(['app', 'actionTypes', item.type || '', 'forEditModeOnly']));
+            dynamicActionsDropdown = preparedList.filter(item => item.display === 'dropdown' && !Metadata.get(['app', 'actionTypes', item.type || '', 'forEditModeOnly']));
+            dynamicEditActions = preparedList.filter(item => item.display === 'single' && Metadata.get(['app', 'actionTypes', item.type || '', 'forEditModeOnly']));
         }).catch(error => {
             console.error(error);
         }).finally(() => loadingActions = false);
