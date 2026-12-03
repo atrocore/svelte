@@ -29,7 +29,7 @@
 
     const dispatch = createEventDispatcher();
 
-    $: items = params?.dropdownItems ?? dropdownItems;
+    $: items = (params?.dropdownItems ?? dropdownItems).filter(item => !item.hidden);
     $: hasItems = items.length > 0 || dynamicItems.length > 0;
     $: toggleClasses = params ? getToggleClasses(params, className) : '';
     $: menuClass = params
