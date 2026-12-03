@@ -732,7 +732,25 @@
     }
 
     function getCurrentRecordRoute(): string[] {
-        return (model?.get('routesNames')?.[0]?.map((item: any) => item.id) || []).reverse();
+        const route = (model?.get('routesNames')?.[0]?.map((item: any) => item.id) || []).reverse();
+        if (route.length > 0 || !isTreeBuilt()) {
+            return route;
+        }
+
+        return getLoadedNodeRoute(model?.get('id'));
+    }
+
+    // an entity of type Base with the enabled tree has no routes, the path to a loaded node is taken from the tree itself
+    function getLoadedNodeRoute(id: string | null | undefined): string[] {
+        const route: string[] = [];
+        let node = id ? window.$(treeElement).tree('getNodeById', id) : null;
+
+        while (node?.parent?.id) {
+            route.unshift(node.parent.id);
+            node = node.parent;
+        }
+
+        return route;
     }
 
     function selectCurrentRecord(): void {
