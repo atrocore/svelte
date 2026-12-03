@@ -46,8 +46,8 @@
     let loadingActions: boolean = false;
     let bookmarkId: string | null = null;
 
-    // the filter "Required for readiness" is offered for the entities that have a readiness
-    $: fieldFilters = ['filled', 'empty', 'optional', 'required', ...(Metadata.get(['scopes', scope, 'hasReadiness']) ? ['requiredForReadiness'] : [])];
+    $: fieldFilters = recordButtons?.overviewFieldFilter?.options;
+    $: excludedFilters = recordButtons?.overviewFieldFilter?.excluded;
 
     $: {
         recordActions = (mode === 'edit' ? recordButtons?.editButtons : recordButtons?.buttons) ?? [];
@@ -170,7 +170,7 @@
                 </button>
             {/if}
             {#if recordButtons?.headerButtons && headerButtons.find(item => item.name === 'filtering') }
-                <FieldStateFilter scope="{scope}" allFilters={fieldFilters} onExecute={executeAction}
+                <FieldStateFilter scope="{scope}" allFilters={fieldFilters} excludedFilters={excludedFilters} onExecute={executeAction}
                                style="padding-bottom: 0;margin-left: 20px !important;"/>
             {/if}
         {:else if mode === 'edit'}
