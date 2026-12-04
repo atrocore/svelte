@@ -18,6 +18,13 @@
     export let scope: string;
     export let onExecute: (e: CustomEvent, value: Array<string>) => void;
     export let allFilters = ['filled', 'empty', 'optional', 'required']
+    // maps a filter to the filters that are disabled while it is selected
+    export let excludedFilters: Record<string, string[]> = {
+        filled: ['empty'],
+        empty: ['filled'],
+        optional: ['required'],
+        required: ['optional']
+    }
     export let storageKey = 'fieldFilter'
     export let translationScope = 'Global'
     export let translationField = 'fieldFilter'
@@ -50,16 +57,10 @@
 
     function cleanFilters() {
         filters = [...allFilters]
-        if (selectedFilters.includes('filled')) {
-            filters.splice(filters.indexOf('empty'), 1)
-        } else if (selectedFilters.includes('empty')) {
-            filters.splice(filters.indexOf('filled'), 1)
-        }
-
-        if (selectedFilters.includes('optional')) {
-            filters.splice(filters.indexOf('required'), 1)
-        } else if (selectedFilters.includes('required')) {
-            filters.splice(filters.indexOf('optional'), 1)
+        for (const filter of selectedFilters) {
+            if (filters.includes(filter) && excludedFilters[filter]) {
+                filters = filters.filter(item => !excludedFilters[filter].includes(item))
+            }
         }
 
         selectedFilters = selectedFilters.filter(filter => filters.includes(filter))

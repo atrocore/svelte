@@ -23,6 +23,10 @@ type RecordActionButtons = {
     hasNext: boolean;
     hasLayoutEditor: boolean;
     isOverviewFilterActive: boolean;
+    overviewFieldFilter?: null | {
+        options: string[];
+        excluded: Record<string, string[]>;
+    };
     followers?: Record<string, any>,
     executeAction: (action: string, data?: Map<string, any>, event?: Event) => void;
 }

@@ -46,6 +46,9 @@
     let loadingActions: boolean = false;
     let bookmarkId: string | null = null;
 
+    $: fieldFilters = recordButtons?.overviewFieldFilter?.options;
+    $: excludedFilters = recordButtons?.overviewFieldFilter?.excluded;
+
     $: {
         recordActions = (mode === 'edit' ? recordButtons?.editButtons : recordButtons?.buttons) ?? [];
         additionalActions = [...(recordButtons?.additionalButtons ?? []), ...dynamicActions];
@@ -167,7 +170,7 @@
                 </button>
             {/if}
             {#if recordButtons?.headerButtons && headerButtons.find(item => item.name === 'filtering') }
-                <FieldStateFilter scope="{scope}" onExecute={executeAction}
+                <FieldStateFilter scope="{scope}" allFilters={fieldFilters} excludedFilters={excludedFilters} onExecute={executeAction}
                                style="padding-bottom: 0;margin-left: 20px !important;"/>
             {/if}
         {:else if mode === 'edit'}
