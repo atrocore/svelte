@@ -51,7 +51,7 @@
 
     $: {
         recordActions = (mode === 'edit' ? recordButtons?.editButtons : recordButtons?.buttons) ?? [];
-        additionalActions = [...(recordButtons?.additionalButtons ?? []), ...dynamicActions];
+        additionalActions = recordButtons?.inlineEditing ? [] : [...(recordButtons?.additionalButtons ?? []), ...dynamicActions];
         dropdownActions = (mode === 'edit' ? recordButtons?.dropdownEditButtons : recordButtons?.dropdownButtons) ?? [];
         additionalEditActions = (mode === 'edit' ? [...(recordButtons?.additionalEditButtons ?? []), ...dynamicEditActions] : []);
         headerButtons = (recordButtons?.headerButtons?.buttons ?? []).filter(button => !button.hidden);
@@ -151,7 +151,7 @@
 
 <div class="button-row">
     <ActionButtonGroup actions={recordActions} {dropdownActions}
-                 dynamicActionsDropdown={mode !== 'edit' ? dynamicActionsDropdown : []}
+                 dynamicActionsDropdown={mode !== 'edit' && !recordButtons?.inlineEditing ? dynamicActionsDropdown : []}
                  {executeAction} {loadingActions} hasMoreButton={true} className="record-actions">
         {#if mode === 'detail'}
             {#each additionalActions as action}
@@ -164,7 +164,7 @@
                 {/if}
             {/each}
 
-            {#if loadingActions}
+            {#if loadingActions && !recordButtons?.inlineEditing}
                 <button class="preloader additional-button">
                     <Preloader heightPx={12}/>
                 </button>

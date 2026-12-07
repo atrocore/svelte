@@ -17,6 +17,7 @@ type RecordActionButtons = {
     dropdownEditButtons: ActionParams[];
     additionalButtons: ActionParams[];
     additionalEditButtons: ActionParams[];
+    inlineEditing?: boolean;
     headerButtons: Record<string, ActionParams[]>;
     model: any;
     hasPrevious: boolean;
