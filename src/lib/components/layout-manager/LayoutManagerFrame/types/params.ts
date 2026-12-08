@@ -20,6 +20,7 @@ type Params = {
     layout?: any;
     dataAttributeList?: string[];
     dataAttributesDefs?: Record<string, Record<string, any>>;
+    getFieldDataAttributeList?: (field: any) => string[];
     allowSwitch?: boolean;
     fieldTypes?: string[];
     openEditLabelDialog?: (scope: string, name: string | undefined, callback?: ((label: string) => void) | null, key?: string) => void;
