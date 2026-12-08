@@ -22,7 +22,7 @@
     export let params: Params;
 
     if (!params.dataAttributeList) {
-        params.dataAttributeList = ['id', 'name', 'style', 'hiddenPerDefault'];
+        params.dataAttributeList = ['id', 'name', 'style', 'hiddenPerDefault', 'showArchivedRecords'];
     }
     if (!params.dataAttributesDefs) {
         params.dataAttributesDefs = {
@@ -34,12 +34,29 @@
             hiddenPerDefault: {
                 type: 'bool',
             },
+            showArchivedRecords: {
+                type: 'bool',
+            },
             name: {
                 readOnly: true
             }
         };
     }
 
+
+    if (!params.getFieldDataAttributeList) {
+        params.getFieldDataAttributeList = (field: Field): string[] => {
+            return (params.dataAttributeList ?? []).filter(attribute => {
+                return attribute !== 'showArchivedRecords' || isArchiveAvailable(field.name);
+            });
+        };
+    }
+
+    function isArchiveAvailable(link: string): boolean {
+        const entity = Metadata.get(['entityDefs', params.scope, 'links', link, 'entity']);
+
+        return !!entity && !!Metadata.get(['scopes', entity, 'hasArchive']);
+    }
 
     let selectedFields: Field[] = [];
     let availableGroups: Group[] = [];

@@ -92,7 +92,8 @@
     }
 
     function editField(field: Field): void {
-        params.openEditDialog?.(field, params.scope, params.dataAttributeList ?? [], params.dataAttributesDefs ?? {}, (attributes) => {
+        const dataAttributeList = params.getFieldDataAttributeList?.(field) ?? params.dataAttributeList ?? [];
+        params.openEditDialog?.(field, params.scope, dataAttributeList, params.dataAttributesDefs ?? {}, (attributes) => {
             selectedFields = selectedFields.map(item => {
                 if (item.name === field.name) {
                     for (let key in attributes) {
