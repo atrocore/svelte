@@ -163,6 +163,11 @@
                         if (i == columnCount || !cell) {
                             return;
                         }
+                        // a field can be placed in the layout only once, the repeated cells of the field are emptied
+                        if (enabledFields.includes(cell.name)) {
+                            row[i] = false;
+                            return;
+                        }
                         enabledFields.push(cell.name);
                     });
                 }
@@ -187,6 +192,16 @@
                     selectedItem.label = item.label
                 }
             })
+        }
+
+        for (const panel of panels) {
+            for (const row of panel.rows) {
+                for (const cell of row || []) {
+                    if (cell && cell.label == null) {
+                        cell.label = getTranslation(params.scope, cell.name) ?? cell.name
+                    }
+                }
+            }
         }
 
         for (const group of groups) {
