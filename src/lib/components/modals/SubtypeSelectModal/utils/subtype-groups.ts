@@ -10,10 +10,12 @@
 
 import type { SubtypeGroup, SubtypeOption } from '../types/subtype-option';
 
-const GROUP_ORDER: Record<string, number> = { numeric: 1, character: 2, date: 3, reference: 4 };
-
+/**
+ * The groups follow the order of the supertype; the groups missing in it follow alphabetically, "other" is the last.
+ */
 export function groupSubtypeOptions(
     options: SubtypeOption[],
+    groupOrder: string[],
     translateGroup: (name: string) => string
 ): SubtypeGroup[] {
     const sortedOptions = [...options].sort((a, b) => a.label.localeCompare(b.label));
@@ -33,10 +35,14 @@ export function groupSubtypeOptions(
         group.options.push(option);
     });
 
-    return groups.sort((a, b) => {
-        if (a.name === 'other') return 1;
-        if (b.name === 'other') return -1;
-        return (GROUP_ORDER[a.name!] || 999) - (GROUP_ORDER[b.name!] || 999)
-            || (a.label || '').localeCompare(b.label || '');
-    });
+    const position = (name: string): number => {
+        const index = groupOrder.indexOf(name);
+        if (index !== -1) {
+            return index;
+        }
+
+        return name === 'other' ? groupOrder.length + 1 : groupOrder.length;
+    };
+
+    return groups.sort((a, b) => position(a.name!) - position(b.name!) || (a.label || '').localeCompare(b.label || ''));
 }
