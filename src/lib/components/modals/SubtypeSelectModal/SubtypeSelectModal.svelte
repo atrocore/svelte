@@ -49,7 +49,11 @@
         : null;
     const supertypeDescription: string | null = typeof scopeDescription === 'string' && scopeDescription ? scopeDescription : null;
 
-    const groups = groupSubtypeOptions(options, name => Language.translate(name, 'subtypeGroups', scope));
+    const groups = groupSubtypeOptions(
+        options,
+        Metadata.get(['scopes', scope, 'subtypeGroups']) || [],
+        name => Language.translate(name, 'subtypeGroups', scope)
+    );
 </script>
 
 <Modal
