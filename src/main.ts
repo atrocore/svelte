@@ -55,7 +55,6 @@ import BaseHeader from "$lib/components/headers/BaseHeader/BaseHeader.svelte";
 import ListHeader from "$lib/components/headers/ListHeader/ListHeader.svelte";
 import ListToolbar from "$lib/components/toolbars/ListToolbar/ListToolbar.svelte";
 import DetailHeader from "$lib/components/headers/DetailHeader/DetailHeader.svelte";
-import Gallery from "$lib/components/Gallery/Gallery.svelte";
 import FilterSearchBar from "$lib/components/searches/FilterSearchBar/FilterSearchBar.svelte";
 import LocaleSwitcher from "$lib/components/LocaleSwitcher/LocaleSwitcher.svelte";
 import CurrentSelectionButton from "$lib/components/navbar-buttons/CurrentSelectionButton/CurrentSelectionButton.svelte";
@@ -73,6 +72,7 @@ import ClusterItemList from "$lib/components/ClusterItemList/ClusterItemList.sve
 import RowActions from "$lib/components/RowActions/RowActions.svelte";
 import DynamicExportModal from "$lib/components/modals/DynamicExportModal/DynamicExportModal.svelte";
 import SubtypeSelectModal from "$lib/components/modals/SubtypeSelectModal/SubtypeSelectModal.svelte";
+import GalleryModal from "$lib/components/modals/GalleryModal/GalleryModal.svelte";
 import InlineEditMultiToolbar from "$lib/components/InlineEditMultiToolbar/InlineEditMultiToolbar.svelte";
 import PaginationToolbar from "$lib/components/toolbars/PaginationToolbar/PaginationToolbar.svelte";
 import ShowMoreButton from "$lib/components/ShowMoreButton/ShowMoreButton.svelte";
@@ -141,7 +141,6 @@ export {
     DetailHeader,
     DashboardHeader,
     FilterSearchBar,
-    Gallery,
     LocaleSwitcher,
     CurrentSelectionButton,
     FieldStateFilter,
@@ -158,6 +157,7 @@ export {
     RowActions,
     DynamicExportModal,
     SubtypeSelectModal,
+    GalleryModal,
     InlineEditMultiToolbar,
     PaginationToolbar,
     ShowMoreButton

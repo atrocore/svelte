@@ -13,11 +13,8 @@
     import Swiper from 'swiper';
     import { FreeMode, Mousewheel, Navigation, Scrollbar, Thumbs, Zoom } from 'swiper/modules';
 
-    import ActionButton from '$lib/components/buttons/ActionButton/ActionButton.svelte';
-    import type ActionParams from "$lib/types/ui/action-params";
     import Preloader from "$lib/components/loaders/Preloader/Preloader.svelte";
-
-    import { Language } from "$lib/core/language"
+    import type { SliderMedia } from './types/slider-media';
 
     import 'swiper/css';
     import 'swiper/css/navigation';
@@ -26,53 +23,19 @@
     import 'swiper/css/free-mode';
     import 'swiper/css/scrollbar';
 
-    interface GalleryMedia {
-        id: string;
-        name: string;
-        url: string;
-        smallThumbnail: string;
-        largeThumbnail: string;
-        isImage: boolean;
-    }
-
-    export let mediaList: GalleryMedia[] = [];
+    export let mediaList: SliderMedia[] = [];
     export let currentMediaId: string | null = null;
     export let canLoadMore: boolean = false;
     export let onLoadMore: () => void = () => {
     };
-
-    const downloadActionParams: ActionParams = {
-        style: 'default',
-        size: 'small',
-        html: `<i class="ph ph-download-simple"></i><span>${Language.translate('Download')}</span>`,
-        action: 'download'
-    } as ActionParams;
-
-    const zoomActionParams: ActionParams = {
-        style: 'default',
-        size: 'small',
-        tooltip: Language.translate('doubleClickZoom'),
-        action: 'zoom'
-    } as ActionParams;
+    export let showTransparentBackground: boolean = true;
+    export let currentMedia: SliderMedia | undefined = undefined;
+    export let isZoomActive: boolean = false;
 
     let isLoadingMore: boolean = false;
-    let isZoomActive: boolean = false;
-    $: zoomActionParams.html = (isZoomActive ? `<i class="ph ph-magnifying-glass-minus"></i>` : `<i class="ph ph-magnifying-glass-plus"></i>`) + `<span>${Language.translate('galleryZoom')}</span>`;
 
     let currentIndex: number = 0;
-    let currentMedia: GalleryMedia;
     $: currentMedia = mediaList[currentIndex];
-
-    let showTransparentBackground: boolean = true;
-    const transparentActionParams: ActionParams = {
-        style: 'default',
-        size: 'small',
-        action: 'toggleAlpha',
-    } as ActionParams;
-    $: {
-        transparentActionParams.html = (showTransparentBackground ? `<i class="ph ph-checkerboard"></i>` : `<i class="ph ph-square"></i>`) + `<span>${Language.translate('galleryBackground')}</span>`;
-        transparentActionParams.disabled = !['png', 'svg', 'tiff', 'webp'].includes(currentMedia.name.split('.').pop() || '');
-    }
 
     let thumbsSwiper: Swiper | null = null;
     let mainSwiper: Swiper;
@@ -83,23 +46,18 @@
     let swiperNextBtn: HTMLDivElement;
     let swiperPrevBtn: HTMLDivElement;
 
-    let prevMediaList: GalleryMedia[] = [];
-    window.addEventListener('gallery:load-more:success', (e: CustomEvent<{
-        mediaList: GalleryMedia[],
-        canLoadMore: boolean
-    }>) => {
+    let syncedMediaList: SliderMedia[] = mediaList;
+    let syncedCanLoadMore: boolean = canLoadMore;
+    $: if (mainSwiper && (mediaList !== syncedMediaList || canLoadMore !== syncedCanLoadMore)) {
+        syncedMediaList = mediaList;
+        syncedCanLoadMore = canLoadMore;
         isLoadingMore = false;
-        prevMediaList = mediaList;
-        mediaList = e.detail.mediaList;
-        canLoadMore = e.detail.canLoadMore;
-
-        if (JSON.stringify(prevMediaList) !== JSON.stringify(mediaList)) {
-            tick().then(() => reloadSwiper());
-        }
-    });
+        tick().then(() => reloadSwiper());
+    }
 
     onMount(() => {
-        const initialSlide: number = currentMediaId !== null ? mediaList.findIndex(media => media.id === currentMediaId) : 0;
+        const initialSlide: number = currentMediaId !== null ? Math.max(mediaList.findIndex(media => media.id === currentMediaId), 0) : 0;
+        currentIndex = initialSlide;
         const swiperOptions: Record<string, any> = {
             initialSlide: initialSlide,
             spaceBetween: 10,
@@ -127,27 +85,7 @@
         };
 
         if (thumbsSwiperEl) {
-            thumbsSwiper = new Swiper(thumbsSwiperEl, {
-                direction: 'vertical',
-                slidesPerView: 'auto',
-                spaceBetween: 10,
-                freeMode: {
-                    enabled: true,
-                    sticky: true,
-                },
-                watchSlidesProgress: true,
-                mousewheel: {
-                    enabled: true,
-                    forceToAxis: true,
-                },
-                scrollbar: {
-                    enabled: true,
-                    el: thumbsScrollEl,
-                    draggable: true,
-                    snapOnRelease: true,
-                },
-                modules: [FreeMode, Mousewheel, Scrollbar],
-            });
+            thumbsSwiper = createThumbsSwiper();
             swiperOptions.thumbs = {swiper: thumbsSwiper};
             swiperOptions.modules = [...swiperOptions.modules, Thumbs];
         }
@@ -160,6 +98,30 @@
         thumbsSwiper?.destroy(true, true);
     });
 
+    function createThumbsSwiper(): Swiper {
+        return new Swiper(thumbsSwiperEl, {
+            direction: 'vertical',
+            slidesPerView: 'auto',
+            spaceBetween: 10,
+            freeMode: {
+                enabled: true,
+                sticky: true,
+            },
+            watchSlidesProgress: true,
+            mousewheel: {
+                enabled: true,
+                forceToAxis: true,
+            },
+            scrollbar: {
+                enabled: true,
+                el: thumbsScrollEl,
+                draggable: true,
+                snapOnRelease: true,
+            },
+            modules: [FreeMode, Mousewheel, Scrollbar],
+        });
+    }
+
     function reloadSwiper(): void {
         const needsThumbs = mediaList.length > 1 || canLoadMore;
 
@@ -169,27 +131,7 @@
         }
 
         if (needsThumbs && thumbsSwiperEl && !thumbsSwiper) {
-            thumbsSwiper = new Swiper(thumbsSwiperEl, {
-                direction: 'vertical',
-                slidesPerView: 'auto',
-                spaceBetween: 10,
-                freeMode: {
-                    enabled: true,
-                    sticky: true,
-                },
-                watchSlidesProgress: true,
-                mousewheel: {
-                    enabled: true,
-                    forceToAxis: true,
-                },
-                scrollbar: {
-                    enabled: true,
-                    el: thumbsScrollEl,
-                    draggable: true,
-                    snapOnRelease: true,
-                },
-                modules: [FreeMode, Mousewheel, Scrollbar],
-            });
+            thumbsSwiper = createThumbsSwiper();
 
             if (mainSwiper) {
                 mainSwiper.params.modules = mainSwiper.params.modules?.concat([Thumbs]);
@@ -200,21 +142,8 @@
         mainSwiper.update();
     }
 
-    function onDownloadMedia(): void {
-        const link = document.createElement('a');
-        link.href = currentMedia.url;
-        link.download = currentMedia.name || 'file';
-        link.rel = 'noopener';
-        link.target = '_self';
-        link.click();
-    }
-
-    function onToggleZoom(): void {
-        mainSwiper.zoom.toggle();
-    }
-
-    function onToggleAlpha(): void {
-        showTransparentBackground = !showTransparentBackground;
+    export function toggleZoom(): void {
+        mainSwiper?.zoom.toggle();
     }
 
     function handleLoadMoreClick() {
@@ -223,19 +152,6 @@
         onLoadMore();
     }
 </script>
-
-<div class="gallery-header">
-    {#if currentMedia}
-        <a target="_blank" href={`#File/view/${currentMedia.id}`}>{currentMedia.name}</a>
-    {/if}
-    <div class="buttons-container">
-        {#if currentMedia?.url}
-            <ActionButton params={downloadActionParams} on:execute={onDownloadMedia}/>
-        {/if}
-        <ActionButton params={zoomActionParams} on:execute={onToggleZoom}/>
-        <ActionButton params={transparentActionParams} on:execute={onToggleAlpha}/>
-    </div>
-</div>
 
 <div class="gallery-wrapper">
     {#if mediaList.length > 1 || canLoadMore}
@@ -284,28 +200,6 @@
 </div>
 
 <style>
-    .gallery-header {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        justify-content: space-between;
-        align-items: baseline;
-        min-height: 43px;
-        padding: 10px 60px 10px 10px;
-        border-bottom: 1px solid #f9f9f9;
-    }
-
-    .gallery-header > .buttons-container {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin: 0;
-    }
-
-    .gallery-header > a {
-        color: var(--primary-font-color)
-    }
-
     .gallery-wrapper {
         --swiper-navigation-size: 13px;
         --swiper-navigation-color: var(--action-icon-color);
@@ -315,7 +209,7 @@
         flex: 1;
         min-height: 0;
         gap: 20px;
-        margin-top: 10px;
+        height: 100%;
         user-select: none;
     }
 
@@ -465,18 +359,6 @@
     }
 
     @media screen and (max-width: 768px) {
-        .gallery-header {
-            padding-top: 15px;
-        }
-
-        .gallery-header > .buttons-container {
-            flex-basis: 100%;
-        }
-
-        .gallery-wrapper {
-            margin-top: 0;
-        }
-
         .thumbs-wrapper {
             display: none;
         }
