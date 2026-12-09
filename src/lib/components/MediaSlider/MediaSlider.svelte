@@ -31,6 +31,7 @@
     export let showTransparentBackground: boolean = true;
     export let currentMedia: SliderMedia | undefined = undefined;
     export let isZoomActive: boolean = false;
+    export let isPdfViewerOpen: boolean = false;
 
     let isLoadingMore: boolean = false;
 
@@ -74,6 +75,9 @@
                 },
                 slideChange: (swiper: Swiper) => {
                     currentIndex = swiper.activeIndex;
+                    if (!mediaList[currentIndex]?.previewUrl) {
+                        isPdfViewerOpen = false;
+                    }
                     if (isZoomActive) {
                         swiper.zoom.out();
                     }
@@ -182,13 +186,18 @@
     <div class="main-gallery">
         <div class="swiper main-swiper" bind:this={mainSwiperEl}>
             <div class="swiper-wrapper">
-                {#each mediaList as media}
-                    <div class="swiper-slide">
-                        <div class="swiper-zoom-container">
-                            <img src={media.isImage ? media.url : media.largeThumbnail} alt={media.name}
-                                 loading="lazy" class:transparent-bg={showTransparentBackground}/>
-                            <div class="swiper-lazy-preloader"></div>
-                        </div>
+                {#each mediaList as media, index}
+                    {@const showPdf = !!media.previewUrl && isPdfViewerOpen && index === currentIndex}
+                    <div class="swiper-slide" class:swiper-no-swiping={showPdf} class:pdf-slide={showPdf}>
+                        {#if showPdf}
+                            <iframe src={media.previewUrl} title={media.name}></iframe>
+                        {:else}
+                            <div class="swiper-zoom-container">
+                                <img src={media.isImage ? media.url : media.largeThumbnail} alt={media.name}
+                                     loading="lazy" class:transparent-bg={showTransparentBackground}/>
+                                <div class="swiper-lazy-preloader"></div>
+                            </div>
+                        {/if}
                     </div>
                 {/each}
             </div>
@@ -304,6 +313,16 @@
         max-height: 100%;
         width: 100%;
         height: 100%;
+    }
+
+    .pdf-slide {
+        padding-inline: 60px;
+    }
+
+    .pdf-slide iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
     }
 
     .swiper-zoom-container img {

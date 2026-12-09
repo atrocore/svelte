@@ -4,5 +4,6 @@ export type SliderMedia = {
     url: string;
     smallThumbnail: string;
     largeThumbnail: string;
+    previewUrl?: string | null;
     isImage: boolean;
 };

@@ -28,12 +28,16 @@
     let slider: MediaSlider;
     let currentMedia: SliderMedia | undefined;
     let isZoomActive: boolean = false;
+    let isPdfViewerOpen: boolean = false;
     let showTransparentBackground: boolean = true;
+
+    const isTouchDevice: boolean = window.matchMedia('(pointer: coarse)').matches;
 
     const downloadActionParams: ActionParams = {
         style: 'default',
         size: 'small',
         html: `<i class="ph ph-download-simple"></i><span>${Language.translate('Download')}</span>`,
+        tooltip: Language.translate('Download'),
         action: 'download'
     } as ActionParams;
 
@@ -41,18 +45,35 @@
         style: 'default',
         size: 'small',
         tooltip: Language.translate('doubleClickZoom'),
-        action: 'zoom'
+        action: 'zoom',
+        hidden: isTouchDevice
     } as ActionParams;
-    $: zoomActionParams.html = (isZoomActive ? `<i class="ph ph-magnifying-glass-minus"></i>` : `<i class="ph ph-magnifying-glass-plus"></i>`) + `<span>${Language.translate('galleryZoom')}</span>`;
+    $: {
+        zoomActionParams.html = (isZoomActive ? `<i class="ph ph-magnifying-glass-minus"></i>` : `<i class="ph ph-magnifying-glass-plus"></i>`) + `<span>${Language.translate('galleryZoom')}</span>`;
+        zoomActionParams.disabled = isPdfViewerOpen;
+    }
 
     const transparentActionParams: ActionParams = {
         style: 'default',
         size: 'small',
         action: 'toggleAlpha',
+        tooltip: Language.translate('galleryBackground')
     } as ActionParams;
     $: {
         transparentActionParams.html = (showTransparentBackground ? `<i class="ph ph-checkerboard"></i>` : `<i class="ph ph-square"></i>`) + `<span>${Language.translate('galleryBackground')}</span>`;
         transparentActionParams.disabled = !['png', 'svg', 'tiff', 'webp'].includes(currentMedia?.name.split('.').pop() || '');
+    }
+
+    const pdfViewerActionParams: ActionParams = {
+        style: 'default',
+        size: 'small',
+        action: 'togglePdfViewer',
+        hidden: isTouchDevice
+    } as ActionParams;
+    $: {
+        const label = Language.translate(isPdfViewerOpen ? 'galleryViewThumbnail' : 'galleryViewDocument');
+        pdfViewerActionParams.html = `<i class="ph ${isPdfViewerOpen ? 'ph-image' : 'ph-file-pdf'}"></i><span>${label}</span>`;
+        pdfViewerActionParams.tooltip = label;
     }
 
     function onDownloadMedia(): void {
@@ -84,6 +105,14 @@
             {#if currentMedia?.url}
                 <ActionButton params={downloadActionParams} on:execute={onDownloadMedia}/>
             {/if}
+            {#if currentMedia?.previewUrl}
+                <ActionButton params={pdfViewerActionParams} on:execute={() => {
+                    if (isZoomActive) {
+                        slider.toggleZoom();
+                    }
+                    isPdfViewerOpen = !isPdfViewerOpen;
+                }}/>
+            {/if}
             <ActionButton params={zoomActionParams} on:execute={() => slider.toggleZoom()}/>
             <ActionButton params={transparentActionParams} on:execute={() => showTransparentBackground = !showTransparentBackground}/>
         </div>
@@ -94,6 +123,7 @@
             bind:this={slider}
             bind:currentMedia
             bind:isZoomActive
+            bind:isPdfViewerOpen
             {mediaList}
             {currentMediaId}
             {canLoadMore}
@@ -132,6 +162,14 @@
     @media screen and (max-width: 768px) {
         .gallery-header > .buttons-container {
             flex-basis: 100%;
+        }
+
+        .gallery-header > .buttons-container :global(button > span) {
+            display: none;
+        }
+
+        .gallery-header > .buttons-container :global(button > i) {
+            margin-inline: 0;
         }
     }
 </style>
