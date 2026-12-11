@@ -135,8 +135,8 @@
         flex-direction: column;
         width: var(--modal-width);
         max-width: calc(100vw - 40px);
-        min-height: min(var(--modal-min-height, 0px), calc(100vh - 40px));
-        max-height: calc(100vh - 40px);
+        min-height: min(var(--modal-min-height, 0px), calc(100dvh - 40px));
+        max-height: calc(100dvh - 40px);
         margin: auto;
         padding: 0;
         border: none;
@@ -171,12 +171,12 @@
     }
 
     .dialog.full-height {
-        height: calc(100vh - 40px);
+        height: calc(100dvh - 40px);
     }
 
     .dialog.position-top {
-        min-height: min(var(--modal-min-height, 0px), calc(100vh - 68px));
-        max-height: calc(100vh - 68px);
+        min-height: min(var(--modal-min-height, 0px), calc(100dvh - 68px));
+        max-height: calc(100dvh - 68px);
         margin-top: 48px;
         margin-bottom: auto;
     }
