@@ -3,7 +3,6 @@ import https from 'node:https';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 
-// HTTP/HTTPS fetch that bypasses TLS verification for local self-signed certificates.
 function backendFetch(urlString, { method = 'GET', headers = {} } = {}) {
     return new Promise((resolve, reject) => {
         const url = new URL(urlString);
@@ -60,12 +59,8 @@ const STATIC_TYPES = {
     '.wasm': 'application/wasm',
 };
 
-// Built by `npm run build`, replaced by the dev entry — never serve them from the last build.
 const BUILT_ASSETS = new Set(['/client/atro.min.js', '/client/css/style.css']);
 
-// Serves the backend's static client files from disk. The legacy loader requests every view,
-// template and translation file on its own, so passing them all to PHP dominates the page load.
-// Files that do not exist fall through to the proxy, exactly as .htaccess sends them to a 404.
 export function devStaticPlugin(publicDir) {
     return {
         name: 'dev-static',
@@ -110,8 +105,6 @@ export function devStaticPlugin(publicDir) {
     };
 }
 
-// Intercepts HTML responses from the PHP backend, rewrites atro.min.js to the Vite dev
-// entry, and makes all absolute backend URLs relative so they pass through the proxy.
 export function devProxyPlugin(backendUrl) {
     const origin = new URL(backendUrl).origin;
     const originRe = new RegExp(origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=/)', 'g');
@@ -135,7 +128,6 @@ export function devProxyPlugin(backendUrl) {
                     console.log(`[dev-proxy] → ${target}`);
                     let response = await backendFetch(target.toString(), { method: req.method, headers });
 
-                    // Follow one redirect (e.g. http → https)
                     if (response.status >= 300 && response.status < 400 && response.rawHeaders['location']) {
                         const loc = response.rawHeaders['location'];
                         const redirectUrl = loc.startsWith('http') ? loc : new URL(loc, backendUrl).toString();
@@ -152,7 +144,6 @@ export function devProxyPlugin(backendUrl) {
                             /<script[^>]+atro\.min\.js[^"]*"[^>]*><\/script>/,
                             `<script type="module" src="/src/dev-main.ts"></script>`,
                         )
-                        // Remove the built style.css — Vite injects it from source via dev-main.ts
                         .replace(/<link[^>]+client\/css\/style\.css[^>]*>/g, '');
 
                     const skip = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'set-cookie']);

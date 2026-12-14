@@ -16,9 +16,6 @@
     import {signInToUserInterface} from "$lib/components/LoginForm/utils/sign-in";
     import type {SignIn} from "$lib/components/LoginForm/types/sign-in";
 
-    /**
-     * Signs in to the user interface, unless the form is shown for the authorization request of an OAuth client.
-     */
     export let signIn: SignIn = signInToUserInterface;
     export let onSignedIn: () => void = () => {
     };
