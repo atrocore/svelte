@@ -52,7 +52,6 @@
             clientName = authorizationRequest.clientName;
             credentialsError = takeSignInError();
         } catch (e) {
-            // the request cannot be completed, the application opens as usual next time
             forgetAuthorizationRequest();
             requestError = getErrorMessage(e);
         }
@@ -70,9 +69,6 @@
         return e instanceof ApiError ? e.getReason() : String(e);
     }
 
-    /**
-     * Approves the authorization request for the signed-in user, the client then gets the authorization code.
-     */
     async function approve(username: string, password: string): Promise<void> {
         redirectUri = (await approveAuthorizationRequest(username, password)).redirectUri;
     }
@@ -81,9 +77,6 @@
         goToClient(redirectUri);
     }
 
-    /**
-     * The user agent goes to the redirect URI of the client only when it is allowed.
-     */
     function goToClient(uri: string): void {
         if (!isAllowedRedirectUri(uri)) {
             submitting = false;
@@ -95,7 +88,6 @@
     }
 
     async function handleApprove(): Promise<void> {
-        // a user signed in at the identity provider gives the consent without the password
         if (!userName && (!username.trim() || !password)) {
             credentialsError = Language.translate('usernameOrPasswordCantBeEmpty', 'messages', 'User');
             return;
@@ -115,9 +107,6 @@
         returnToClient();
     }
 
-    /**
-     * The sign-in at the identity provider returns to this form, where the signed-in user gives the consent.
-     */
     async function onSsoButtonClick(): Promise<void> {
         ssoRedirecting = true;
         credentialsError = null;

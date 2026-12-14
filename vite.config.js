@@ -22,7 +22,6 @@ export default defineConfig(({ command }) => {
         const publicDir = resolve(__dirname, process.env.PUBLIC_PATH || '../../public');
         const isSecureBackend = new URL(backendUrl).protocol === 'https:';
 
-        // Reusing sockets saves a connection and a DNS lookup on every proxied request.
         const agent = new (isSecureBackend ? https.Agent : http.Agent)({
             keepAlive: true,
             maxSockets: 64,

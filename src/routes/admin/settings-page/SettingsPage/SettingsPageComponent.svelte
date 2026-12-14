@@ -25,17 +25,10 @@
     import IntEdit from '$lib/components/fields/Int/IntEdit/IntEdit.svelte';
     import FloatEdit from '$lib/components/fields/Float/FloatEdit/FloatEdit.svelte';
 
-    /**
-     * A settings page of the administration, built from the layout "Settings/<page>" of the page and the definitions of the
-     * fields in the entity Settings: the layout lists the panels and the fields of the page, the type of a field tells what
-     * edits it. A module adds a setting to its page with the field in the entityDefs of Settings and a row of the layout,
-     * without any change of this component.
-     */
     export let page: string;
 
     type Panel = { label?: string, rows: Array<Array<{ name: string } | false>> };
 
-    // what edits a field of the type: a component that reads its value by fetch(), or one that tells it by the event change
     const editors: Record<string, { component: any, byEvent?: boolean }> = {
         bool: { component: Bool },
         text: { component: Text },
@@ -110,7 +103,6 @@
             initial = { ...values };
             Notifier.notify(Language.translate('Saved'), 'success');
             if (changed) {
-                // the metadata and the layouts are loaded once at start, and a setting may change them
                 setTimeout(() => window.location.reload(), 800);
             }
         } catch (e) {
@@ -195,7 +187,6 @@
 {/if}
 
 <style>
-    /* the panels use the whole width of the admin page, like the page header: the content of the page has side margins */
     .settings-content {
         margin: 20px -20px 0 -10px;
     }
