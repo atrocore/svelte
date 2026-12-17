@@ -31,9 +31,4 @@
         padding-left: var(--horizontal-padding, 20px);
         padding-right: var(--horizontal-padding, 20px);
     }
-
-    .base-list.extend-borders :global(.list-item:last-child .dropdown-menu) {
-        top: auto;
-        bottom: 100%;
-    }
 </style>
