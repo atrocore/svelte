@@ -732,7 +732,7 @@
     }
 
     function getCurrentRecordRoute(): string[] {
-        const route = (model?.get('routesNames')?.[0]?.map((item: any) => item.id) || []).reverse();
+        const route = (model?.get('_meta')?.hierarchy?.routes?.[0]?.map((item: any) => item.id) || []).reverse();
         if (route.length > 0 || !isTreeBuilt()) {
             return route;
         }
