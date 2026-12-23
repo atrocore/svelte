@@ -20,7 +20,7 @@
     import type { TreeNodeSelection } from '$lib/types/ui/tree-node-selection';
     import type { SelectedNode } from '../types/selected-node';
     import { getAdminTreeData, isAdminLinkUnique } from '../utils/admin-tree';
-    import { loadLinkedRecords, parseRoute } from '../utils/linked-records';
+    import { collectTreePaths, loadLinkedRecordIds } from '../utils/linked-records';
     import { buildRuleForNode } from '../utils/tree-node-rule';
     import {
         ADMIN_SEARCH_SCOPE,
@@ -624,49 +624,49 @@
         }
 
         const isHierarchy = Metadata.get(['scopes', recordScope, 'type']) === 'Hierarchy';
-        const linked = await loadLinkedRecords(scope, link, model, isHierarchy);
+        const linkedIds = await loadLinkedRecordIds(scope, link, model);
 
         if (!hasNodes() || model?.get('id') !== recordId) {
             return;
         }
 
-        linkedNodeIds = linked.map(record => record.id);
+        linkedNodeIds = linkedIds;
         const $tree = window.$(treeElement);
 
-        if (linked.length === 0) {
+        if (linkedIds.length === 0) {
             removeInsertedRootNodes($tree);
             return;
         }
 
         markedRecordId = recordId;
 
+        let paths: Record<string, string[][]> = {};
         if (isHierarchy) {
-            await syncInsertedRootNodes($tree, linked.map(record => record.id));
+            const response = await ApiClient.get<Record<string, any>>(`${recordScope}/treeData?${window.$.param({ ids: linkedIds })}`);
+
+            if (!hasNodes()) {
+                return;
+            }
+
+            const branches = response?.tree || [];
+            paths = collectTreePaths(branches, linkedIds);
+            syncInsertedRootNodes($tree, branches);
         }
 
-        for (const record of linked) {
-            const routes = record.routes.length > 0 ? record.routes : [''];
-            for (const route of routes) {
-                await openRoute($tree, parseRoute(route));
+        for (const id of linkedIds) {
+            for (const path of paths[id] || [[]]) {
+                await openRoute($tree, [...path]);
 
                 if (!hasNodes() || model?.get('id') !== recordId) {
                     return;
                 }
 
-                selectNodeById($tree, record.id);
+                selectNodeById($tree, id);
             }
         }
     }
 
-    async function syncInsertedRootNodes($tree: any, ids: string[]): Promise<void> {
-        const response = await ApiClient.get<Record<string, any>>(`${recordScope}/treeData?${window.$.param({ ids })}`);
-
-        if (!hasNodes()) {
-            return;
-        }
-
-        const branches = response?.tree || [];
-
+    function syncInsertedRootNodes($tree: any, branches: any[]): void {
         removeInsertedRootNodes($tree, branches.map((node: any) => String(node.id)));
 
         branches.forEach((node: any) => {
